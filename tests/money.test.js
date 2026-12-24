@@ -18,7 +18,7 @@ describe('money', ()=> {
     });
 
     it('formats cents as rand', ()=> {
-        expect(formatRand(4550)).toBe('45.50');
-        expect(formatRand(-100)).toBe('-1.00');
+        expect(formatRand(4550)).toBe('R45.50');
+        expect(formatRand(-100)).toBe('-R1.00');
     });
 });

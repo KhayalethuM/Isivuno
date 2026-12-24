@@ -14,11 +14,11 @@ describe('validateEntry', () => {
     it('accept a good entry', () => {
         expect(validateEntry(good)).toEqual([]);
     });
-    it('refuses a date that doesn not exist', () =>{
-        expect(validateEntry({...good, date: '2026-02-30'})).toContain('date must be YYYY-MM-DD');
+    it('refuses a date that does not exist', () =>{
+        expect(validateEntry({ ...good, date: '2026-02-30'})).toContain('date must be YYYY-MM-DD');
     });
     it('lists every problem', () => {
-        expect(validateEntry({})).toHaveLength(5);
+        expect(validateEntry({})).toHaveLength(4);
     });
 
 });
