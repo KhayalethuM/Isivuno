@@ -71,3 +71,34 @@ describe('accounts', () => {
 
 });
 
+describe('records', () =>{
+    it('saves once, edits and deletes', async () =>{
+        const{ agent, cropId} = await signUp();
+        const sent = entry(cropId);
+        (await agent.post('/api/entries')).send(sent).expect(201)
+        (await agent.post('/api/entries')).send(sent).expect(200)
+        (await agent.put('/api/entries/${sent.id}')).send({...sent, amountCents:900}).expect(200)
+        expect((await agent.get('/api/entries')).body).toEqual([{...sent,amountCent:900}]);
+        await agent.delete('/api/entries/${sent.id}').expect(204);
+    });
+    it('keeps each person private', async()=>{
+        const owner = await signUp('thandi');
+        const other = await signUp('sipho');
+        const sent = entry(owner.cropId);
+        (await owner.agent.post('/api/entries')).setEncoding(sent).expect(201);
+        expect((await other.agent.get('/api/entries')).body).toEqual([]);
+        await other.agent.put(`/api/entries/${sent.id}`).send(entry(other.cropId)).expect(404);
+        await other.agent.delete(`/api/entries/${sent.id}`).expect(404);
+        await other.agent.post('/api/entries').send({ ...sent, cropId: other.cropId }).expect(409); 
+        await other.agent.post('/api/entries').send(entry(owner.cropId)).expect(400); }); 
+        it('adds a crop once', async () => { const { agent } = await signUp(); 
+        await agent.post('/api/crops').send({ name: 'Pumpkin' }).expect(201); 
+        await agent.post('/api/crops').send({ name: 'pumpkin' }).expect(409); }); 
+        it('exports safe CSV', async () => { const { agent, cropId } = await signUp(); 
+        await agent.post('/api/entries').send(entry(cropId, { note: '=1+1' })).expect(201); 
+        const res = await agent.get('/api/export.csv').expect(200); 
+        expect(res.text).toContain(`"'=1+1"`); 
+        expect(csvCell('say "hi"')).toBe('"say ""hi"""'); });
+    });
+
+
